@@ -113,6 +113,20 @@
       transition: background 0.45s ease;
     }
 
+    #accentFadeLayer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: var(--bg);
+      opacity: 0;
+      transition: opacity 0.55s ease;
+    }
+
+    #accentFadeLayer.visible {
+      opacity: 1;
+    }
+
     .chrome {
       position: relative;
       z-index: 100;
@@ -1202,6 +1216,143 @@
       border: 0;
       margin: 0;
     }
+
+    /* ── Search Bar ── */
+    #searchBar {
+      flex-shrink: 0;
+      width: 100%;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s cubic-bezier(0.34, 1.2, 0.64, 1),
+                  opacity 0.22s ease,
+                  border-color 0.22s ease;
+      opacity: 0;
+      border-bottom: 1px solid transparent;
+      background: var(--ui-bg);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+    }
+
+    #searchBar.show {
+      max-height: 44px;
+      opacity: 1;
+      border-bottom-color: var(--glass-border);
+    }
+
+    .search-inner {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      height: 44px;
+    }
+
+    #searchInput {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 10px;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-pill);
+      background: var(--hover);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #searchInput:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
+    }
+
+    #searchInput.no-match {
+      border-color: #E74856;
+      box-shadow: 0 0 0 3px rgba(231, 72, 86, 0.15);
+    }
+
+    body.dark #searchInput {
+      background: #2d2d2d;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .search-count {
+      font-size: 10px;
+      color: var(--dim);
+      white-space: nowrap;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .search-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--glass-border);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.12s ease,
+                  border-color 0.15s ease, color 0.15s ease;
+      line-height: 1;
+    }
+
+    .search-btn:hover {
+      background: var(--hover);
+      border-color: rgba(var(--accent-rgb), 0.4);
+    }
+
+    .search-btn:active {
+      transform: scale(0.88);
+    }
+
+    .search-btn.active {
+      background: rgba(var(--accent-rgb), 0.14);
+      border-color: rgba(var(--accent-rgb), 0.5);
+      color: var(--accent);
+    }
+
+    .search-btn-close {
+      margin-left: 2px;
+      color: var(--dim);
+    }
+
+    .search-btn-nav {
+      border-color: transparent;
+      background: transparent;
+      color: var(--dim);
+      width: 22px;
+    }
+
+    .search-btn-nav:hover {
+      color: var(--text);
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .search-btn-case {
+      font-size: 11px;
+      font-weight: 400;
+      width: 28px;
+      letter-spacing: -0.5px;
+    }
+
+    .search-btn-case.active {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-thickness: 1.5px;
+    }
+
+    @keyframes searchHighlightPop {
+      0%   { background-color: rgba(var(--accent-rgb), 0.65); }
+      100% { background-color: rgba(var(--accent-rgb), 0.25); }
+    }
   </style>
 </head>
 <body>
@@ -1222,6 +1373,7 @@
 })();
 </script>
   <div id="bgLayer" aria-hidden="true"></div>
+  <div id="accentFadeLayer" aria-hidden="true"></div>
   <div id="caretMirror" aria-hidden="true"></div>
   <header class="chrome">
     <div class="title-bar">
@@ -1259,7 +1411,24 @@
     <button type="button" class="menu-item" data-action="font">フォント</button>
     <button type="button" class="menu-item menu-check" data-action="toggleWrap">自動改行</button>
     <div class="menu-sep"></div>
+    <button type="button" class="menu-item" data-action="find">検索(<u>F</u>)<span class="shortcut">Ctrl+F</span></button>
     <button type="button" class="menu-item" data-action="selectAll">すべて選択(<u>A</u>)<span class="shortcut">Ctrl+A</span></button>
+  </div>
+
+  <!-- Search Bar -->
+  <div id="searchBar" aria-label="検索">
+    <div class="search-inner">
+      <input type="text" id="searchInput" placeholder="検索…" autocomplete="off" spellcheck="false" aria-label="検索キーワード">
+      <span class="search-count" id="searchCount"></span>
+      <button type="button" class="search-btn search-btn-nav" id="searchPrev" title="前へ (Shift+Enter)">
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><polyline points="1,5 5,1 9,5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="search-btn search-btn-nav" id="searchNext" title="次へ (Enter)">
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><polyline points="1,1 5,5 9,1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="search-btn search-btn-case" id="searchCaseBtn" title="大文字/小文字を区別 (Alt+C)" aria-pressed="false">Aa</button>
+      <button type="button" class="search-btn search-btn-close" id="searchClose" title="閉じる (Esc)">✕</button>
+    </div>
   </div>
 
   <div class="editor-wrap">
@@ -1353,6 +1522,10 @@
       </div>
       <div class="win-dialog-row">
         <span class="row-label">アクセント</span>
+        <div class="co-toggle" style="margin-right:8px; flex-shrink:0;">
+          <input type="checkbox" id="accentEnabledToggle" checked>
+          <span class="co-toggle-track"></span>
+        </div>
         <div class="color-swatches" id="colorSwatches"></div>
       </div>
 
@@ -1391,8 +1564,8 @@
   <div class="win-dialog glass glass-popup" id="infoDialog">
     <div class="win-dialog-title">information</div>
     <div class="win-dialog-body">
-      <p style="font-size:12px; line-height:1.6;">バグ山盛りなんでちょくちょく修正していきます。気長に待ってね<br>vscodeのチャットでトークン使い切ったからアプデまでちょっと待ってね<br><br>Engine:Notepad26</p>
-      <p style="font-size:11px; color:var(--dim); margin-top:8px;">v1.2 originpad</p>
+      <p style="font-size:12px; line-height:1.6;">学生が手掛けるシンプルなメモアプリです。</p>
+      <p style="font-size:11px; color:var(--dim); margin-top:8px;">v1.3 originpad</p>
     </div>
     <div class="win-dialog-footer">
       <button class="win-btn primary" id="infoCloseBtn">閉じる</button>
@@ -1531,6 +1704,7 @@
       size: '16',
       accent: '#2AD181',
       accentRgb: '42,209,129',
+      accentEnabled: true,
       dark: false,
       wordWrap: true,
       statusBar: true,
@@ -1541,7 +1715,30 @@
 
     if (!Array.isArray(settings.customFonts)) settings.customFonts = [];
 
-    function updateAccentBg(rgb) {
+    var ACCENT_OFF_COLOR = '#0078D4';
+    var ACCENT_OFF_RGB   = '0,120,212';
+    var fadeLayer = document.getElementById('accentFadeLayer');
+
+    function updateAccentBg(rgb, animate) {
+      if (!settings.accentEnabled) {
+        // フェードアウトで背景を覆ってからグラデーションを消す
+        if (animate) {
+          fadeLayer.classList.add('visible');
+          setTimeout(function() {
+            bgLayer.style.background = 'var(--bg)';
+            fadeLayer.classList.remove('visible');
+          }, 540);
+        } else {
+          bgLayer.style.background = 'var(--bg)';
+        }
+        // アクセントカラーを青に切り替え
+        document.documentElement.style.setProperty('--accent', ACCENT_OFF_COLOR);
+        document.documentElement.style.setProperty('--accent-rgb', ACCENT_OFF_RGB);
+        return;
+      }
+      // オン：元の色に戻す
+      document.documentElement.style.setProperty('--accent', settings.accent);
+      document.documentElement.style.setProperty('--accent-rgb', settings.accentRgb);
       var useRgb = rgb || settings.accentRgb;
       var alpha = document.body.classList.contains('dark') ? 0.22 : 0.34;
       bgLayer.style.background =
@@ -1819,14 +2016,17 @@
     }
 
     function applySettings() {
-      document.documentElement.style.setProperty('--accent', settings.accent);
-      document.documentElement.style.setProperty('--accent-rgb', settings.accentRgb);
       document.body.classList.toggle('dark', settings.dark);
       edit.style.fontFamily = settings.font;
       edit.style.fontSize = settings.size + 'px';
       edit.classList.toggle('wrap', settings.wordWrap);
       statusBar.style.display = settings.statusBar ? 'flex' : 'none';
       document.getElementById('sizeSel').value = settings.size;
+      var aet = document.getElementById('accentEnabledToggle');
+      if (aet) aet.checked = (settings.accentEnabled !== false);
+      var swatches = document.getElementById('colorSwatches');
+      var accentOn = (settings.accentEnabled !== false);
+      if (swatches) { swatches.style.opacity = accentOn ? '' : '0.3'; swatches.style.pointerEvents = accentOn ? '' : 'none'; }
       rebuildFontSelect();
       updateAccentBg();
       updateFontSizeStatus();
@@ -1843,19 +2043,24 @@
         sw.dataset.color = c.color;
         sw.dataset.rgb = c.rgb;
         sw.addEventListener('click', function() {
+          if (settings.accent === c.color) return; // 同じ色なら何もしない
           pendingAccent = c.color;
           pendingAccentRgb = c.rgb;
           document.querySelectorAll('.color-swatch').forEach(function(el) {
             el.classList.toggle('active', el.dataset.color === c.color);
           });
-          document.documentElement.style.setProperty('--accent', c.color);
-          document.documentElement.style.setProperty('--accent-rgb', c.rgb);
-          updateAccentBg(c.rgb);
-
-          // make accent change immediate + persist (survives page reload)
           settings.accent = c.color;
           settings.accentRgb = c.rgb;
           saveSettings(settings);
+
+          // フェードで背景を覆い、色を切り替えてからフェードアウト
+          fadeLayer.classList.add('visible');
+          setTimeout(function() {
+            document.documentElement.style.setProperty('--accent', c.color);
+            document.documentElement.style.setProperty('--accent-rgb', c.rgb);
+            updateAccentBg(c.rgb);
+            fadeLayer.classList.remove('visible');
+          }, 260);
         });
         container.appendChild(sw);
       });
@@ -2646,6 +2851,7 @@
           break;
         case 'selectAll': edit.select(); updateStats(); break;
         case 'settings': openSettingsDialog(); break;
+        case 'find': openSearchBar(); break;
       }
     }
 
@@ -2728,6 +2934,7 @@
       settings.dark = document.getElementById('darkToggle').checked;
       settings.wordWrap = document.getElementById('wordWrapToggle').checked;
       settings.statusBar = document.getElementById('statusBarToggle').checked;
+      settings.accentEnabled = document.getElementById('accentEnabledToggle').checked;
       if (pendingAccent) {
         settings.accent = pendingAccent;
         settings.accentRgb = pendingAccentRgb;
@@ -2767,6 +2974,18 @@
         updatePopupState();
       }
     });
+
+    // Accent enabled toggle — instant preview
+    var accentEnabledToggle = document.getElementById('accentEnabledToggle');
+    if (accentEnabledToggle) {
+      accentEnabledToggle.addEventListener('change', function() {
+        settings.accentEnabled = this.checked;
+        var swatches = document.getElementById('colorSwatches');
+        if (swatches) { swatches.style.opacity = this.checked ? '' : '0.3'; swatches.style.pointerEvents = this.checked ? '' : 'none'; }
+        updateAccentBg(null, true);
+        saveSettings(settings);
+      });
+    }
 
     // Font management button next to the select
     var fontManageBtn = document.getElementById('fontManageBtn');
@@ -2897,6 +3116,135 @@
       if (e.deltaY < 0) zoomIn(); else zoomOut();
     }, { passive: false });
 
+    /* ===== Search (Ctrl+F) ===== */
+    var searchState = { matches: [], current: -1, caseSensitive: false };
+
+    function openSearchBar() {
+      var bar = document.getElementById('searchBar');
+      var inp = document.getElementById('searchInput');
+      bar.classList.add('show');
+      inp.focus();
+      inp.select();
+      runSearch();
+    }
+
+    function closeSearchBar() {
+      var bar = document.getElementById('searchBar');
+      bar.classList.remove('show');
+      searchState.matches = [];
+      searchState.current = -1;
+      document.getElementById('searchCount').textContent = '';
+      document.getElementById('searchInput').classList.remove('no-match');
+      edit.focus();
+    }
+
+    function runSearch() {
+      var query = document.getElementById('searchInput').value;
+      var countEl = document.getElementById('searchCount');
+      searchState.matches = [];
+      searchState.current = -1;
+
+      document.getElementById('searchInput').classList.remove('no-match');
+
+      if (!query) {
+        countEl.textContent = '';
+        return;
+      }
+
+      var text = edit.value;
+      var flags = searchState.caseSensitive ? 'g' : 'gi';
+      var escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var re;
+      try { re = new RegExp(escaped, flags); } catch(e) { return; }
+
+      var m;
+      while ((m = re.exec(text)) !== null) {
+        searchState.matches.push({ start: m.index, end: m.index + m[0].length });
+        if (re.lastIndex === m.index) re.lastIndex++; // avoid infinite loop on empty match
+      }
+
+      if (!searchState.matches.length) {
+        document.getElementById('searchInput').classList.add('no-match');
+        countEl.textContent = '見つかりません';
+        return;
+      }
+
+      // Jump to nearest match from caret
+      var caret = edit.selectionStart;
+      var best = 0;
+      for (var i = 0; i < searchState.matches.length; i++) {
+        if (searchState.matches[i].start >= caret) { best = i; break; }
+        best = i;
+      }
+      searchState.current = best;
+      jumpToMatch(searchState.current);
+    }
+
+    function jumpToMatch(idx) {
+      var matches = searchState.matches;
+      if (!matches.length || idx < 0 || idx >= matches.length) return;
+      var m = matches[idx];
+      edit.focus();
+      edit.setSelectionRange(m.start, m.end);
+
+      // Scroll match into view in the textarea
+      var linesBefore = edit.value.substring(0, m.start).split('\n').length - 1;
+      var lineH = parseFloat(getComputedStyle(edit).lineHeight) || 24;
+      var scrollTarget = lineH * linesBefore - edit.clientHeight / 2;
+      edit.scrollTop = Math.max(0, scrollTarget);
+
+      // Update count label
+      document.getElementById('searchCount').textContent =
+        (idx + 1) + ' / ' + matches.length;
+    }
+
+    function searchNext() {
+      if (!searchState.matches.length) { runSearch(); return; }
+      searchState.current = (searchState.current + 1) % searchState.matches.length;
+      jumpToMatch(searchState.current);
+    }
+
+    function searchPrev() {
+      if (!searchState.matches.length) { runSearch(); return; }
+      searchState.current = (searchState.current - 1 + searchState.matches.length) % searchState.matches.length;
+      jumpToMatch(searchState.current);
+    }
+
+    // Wire up search bar UI
+    document.getElementById('searchInput').addEventListener('input', runSearch);
+
+    document.getElementById('searchInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (e.shiftKey) searchPrev(); else searchNext();
+      }
+      if (e.key === 'Escape') { e.preventDefault(); closeSearchBar(); }
+      if (e.altKey && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        document.getElementById('searchCaseBtn').click();
+      }
+    });
+
+    document.getElementById('searchNext').addEventListener('click', searchNext);
+    document.getElementById('searchPrev').addEventListener('click', searchPrev);
+
+    document.getElementById('searchCaseBtn').addEventListener('click', function() {
+      searchState.caseSensitive = !searchState.caseSensitive;
+      this.classList.toggle('active', searchState.caseSensitive);
+      this.setAttribute('aria-pressed', String(searchState.caseSensitive));
+      runSearch();
+    });
+
+    document.getElementById('searchClose').addEventListener('click', closeSearchBar);
+
+    // Re-run search when editor content changes (invalidates matches)
+    edit.addEventListener('input', function() {
+      var bar = document.getElementById('searchBar');
+      if (bar.classList.contains('show')) {
+        runSearch();
+      }
+    });
+
     document.addEventListener('keydown', function(e) {
       var ctrl = e.ctrlKey || e.metaKey;
       if (ctrl && e.key === 's') { e.preventDefault(); doSave(); return; }
@@ -2905,6 +3253,8 @@
       if (ctrl && e.key === 'a') { e.preventDefault(); edit.select(); updateStats(); return; }
       if (ctrl && e.key === 'ArrowUp') { e.preventDefault(); zoomIn(); return; }
       if (ctrl && e.key === 'ArrowDown') { e.preventDefault(); zoomOut(); return; }
+
+      if (ctrl && e.key === 'f') { e.preventDefault(); openSearchBar(); return; }
 
       // Ctrl+1 : force save (persist current tab + add snapshot to its history immediately)
       if (ctrl && e.key === '1') {
@@ -2932,7 +3282,11 @@
         if (key === 's') { e.preventDefault(); openSettingsDialog(); }
         if (key === 'h') { e.preventDefault(); openHistoryDialog(); }
       }
-      if (e.key === 'Escape') { closeAllMenus(); closeTabSwitcher(); hideOverlay(); hideContextMenu(); }
+      if (e.key === 'Escape') {
+        var searchBar = document.getElementById('searchBar');
+        if (searchBar && searchBar.classList.contains('show')) { closeSearchBar(); return; }
+        closeAllMenus(); closeTabSwitcher(); hideOverlay(); hideContextMenu();
+      }
     });
 
     initColorSwatches();
