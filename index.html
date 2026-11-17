@@ -315,6 +315,13 @@
       transform: translateX(3px);
     }
 
+    /* クリックした瞬間の「押された感」 */
+    .menu-item:active:not(:disabled) {
+      transform: translateX(3px) scale(0.97);
+      transition-duration: 0.06s;
+      transition-delay: 0s;
+    }
+
     .menu-item .shortcut {
       margin-left: auto;
       padding-left: 20px;
@@ -369,11 +376,12 @@
       box-shadow: var(--glass-shadow);
       visibility: hidden;
       opacity: 0;
-      transform: scale(0.6, 0.38) translateY(-8px);
+      transform: scale(0.86, 0.6) translateY(-6px);
       transform-origin: 50% 0%;
-      transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.36s cubic-bezier(0.22, 1.0, 0.32, 1.25),
-                  visibility 0.2s;
+      /* 閉じるとき: ボタンへスッと吸い込まれる(加速イージング) */
+      transition: opacity 0.16s cubic-bezier(0.4, 0, 1, 1),
+                  transform 0.18s cubic-bezier(0.4, 0, 1, 1),
+                  visibility 0.18s;
       pointer-events: none;
     }
     .tab-switcher.show {
@@ -381,6 +389,10 @@
       opacity: 1;
       transform: scale(1) translateY(0);
       pointer-events: auto;
+      /* 開くとき: 奥から手前へスプリングで飛び出す */
+      transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  visibility 0.22s;
     }
     .tab-switcher-bar {
       display: flex;
@@ -598,7 +610,7 @@
       transition: opacity 0.28s ease,
                   transform 0.32s cubic-bezier(0.34, 1.3, 0.64, 1),
                   visibility 0.28s ease,
-                  height 0.34s cubic-bezier(0.34, 1.2, 0.64, 1);
+                  height 0.3s linear;
     }
 
     .win-dialog-body.resize-anim-body {
@@ -985,7 +997,7 @@
       position: fixed;
       bottom: calc(var(--status-h) + 24px);
       left: 50%;
-      transform: translateX(-50%) translateY(10px);
+      transform: translateX(-50%) translateY(-8px) scale(0.98);
       z-index: 600;
       padding: 8px 20px;
       border-radius: var(--radius-pill);
@@ -994,7 +1006,7 @@
       color: var(--text);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s, transform 0.25s;
+      transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       white-space: nowrap;
     }
 
@@ -1204,6 +1216,11 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
+    }
+
+    /* GPU合成ヒント(アニメする要素のみ。#searchBar は max-height 遷移なので対象外) */
+    .win-dialog, .menu-dropdown, .tab-switcher {
+      will-change: transform, opacity;
     }
 
     #caretMirror {
@@ -1565,7 +1582,7 @@
     <div class="win-dialog-title">information</div>
     <div class="win-dialog-body">
       <p style="font-size:12px; line-height:1.6;">学生が手掛けるシンプルなメモアプリです。</p>
-      <p style="font-size:11px; color:var(--dim); margin-top:8px;">v1.3 originpad</p>
+      <p style="font-size:11px; color:var(--dim); margin-top:8px;">v1.4 originpad</p>
     </div>
     <div class="win-dialog-footer">
       <button class="win-btn primary" id="infoCloseBtn">閉じる</button>
@@ -1904,12 +1921,9 @@
           var cy = nameRect.top + nameRect.height / 2;
           createExplosion(cx, cy);
 
-          // quick fade for the row, then remove from data
-          item.style.transition = 'opacity 0.18s ease';
-          item.style.opacity = '0';
-          setTimeout(function() {
-            removeCustomFont(idx);
-          }, 160);
+          // 行を消した瞬間からウィンドウの高さを等速でアニメーション
+          delBtn.disabled = true;
+          removeCustomFont(idx);
         });
 
         item.appendChild(nameSpan);
@@ -1935,11 +1949,13 @@
       }
 
       rebuildFontSelect();
-      renderCustomFontList();
 
-      // clear any error
       var err = document.getElementById('managerFontUrlError');
-      if (err) err.textContent = '';
+      animateDialogContent(document.getElementById('fontManagerDialog'), function() {
+        renderCustomFontList();
+        // clear any error(高さ計測の前に反映して、ウィンドウの高さ変化に含める)
+        if (err) err.textContent = '';
+      }, { fade: false });
     }
 
     /* ===== Font delete with trash can + explosion effect ===== */
@@ -2292,8 +2308,23 @@
       });
     })();
 
+    var resizeStatsTimer = null;
+    function debouncedStatsUpdate() {
+      clearTimeout(resizeStatsTimer);
+      resizeStatsTimer = setTimeout(scheduleStatsUpdate, 120);
+    }
+
+    var resizeRaf = null;
     window.addEventListener('resize', function() {
-      scheduleStatsUpdate();
+      debouncedStatsUpdate();
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(function() {
+        resizeRaf = null;
+        repositionPopups();
+      });
+    });
+
+    function repositionPopups() {
       if (!state.openMenu) {
         // still reposition tab switcher if visible
         var sw = document.getElementById('tabSwitcher');
@@ -2306,11 +2337,11 @@
       var trigger = document.querySelector('.menu-trigger.open');
       var menu = document.getElementById(state.openMenu);
       if (trigger && menu) positionMenu(menu, trigger);
-    });
+    }
 
     if (window.ResizeObserver) {
       var statsResizeObs = new ResizeObserver(function() {
-        scheduleStatsUpdate();
+        debouncedStatsUpdate();
       });
       statsResizeObs.observe(edit);
       statsResizeObs.observe(edit.parentElement);
@@ -2338,6 +2369,8 @@
       document.querySelectorAll('.win-dialog').forEach(function(d) {
         d.classList.remove('show', 'resize-anim');
         d.style.height = '';
+        d.style.transition = '';
+        d._rzTok = (d._rzTok || 0) + 1;
       });
       updatePopupState();
     }
@@ -2346,6 +2379,8 @@
         if (d.id !== id) {
           d.classList.remove('show', 'resize-anim');
           d.style.height = '';
+          d.style.transition = '';
+          d._rzTok = (d._rzTok || 0) + 1;
         }
       });
       showOverlay();
@@ -2353,46 +2388,70 @@
       updatePopupState();
     }
 
-    function animateDialogContent(dialog, mutateFn) {
-      if (!dialog) {
-        if (mutateFn) mutateFn();
-        return;
-      }
-      if (!dialog.classList.contains('show')) {
+    // ダイアログの高さを「等速(linear)」でアニメーションさせる。
+    // 縮む場合も正しく動くよう、auto にして本来の高さを測る(scrollHeight は縮み先を返せない)。
+    var DIALOG_RESIZE_SPEED = 0.3; // px/ms(一定速度)
+
+    function animateDialogContent(dialog, mutateFn, opts) {
+      opts = opts || {};
+      if (!dialog || !dialog.classList.contains('show')) {
         if (mutateFn) mutateFn();
         return;
       }
       var body = dialog.querySelector('.win-dialog-body');
       var list = dialog.querySelector('.history-list');
-      var startH = dialog.offsetHeight;
+      var fade = opts.fade !== false;
+      var tok = (dialog._rzTok = (dialog._rzTok || 0) + 1);
+
+      // 1) 現在の高さで固定(アニメ途中での再実行でも現在値から続ける)
+      var startH = dialog.getBoundingClientRect().height;
+      dialog.style.transition = 'none';
       dialog.classList.add('resize-anim');
       dialog.style.height = startH + 'px';
-      if (body) body.classList.add('resize-anim-body', 'resize-fade');
-      if (list) list.classList.add('fading');
+      void dialog.offsetHeight;
 
+      if (fade && body) body.classList.add('resize-anim-body', 'resize-fade');
+      if (fade && list) list.classList.add('fading');
+
+      // 2) 中身を更新し、新しい本来の高さを測る
       if (mutateFn) mutateFn();
+      dialog.style.height = 'auto';
+      var endH = dialog.getBoundingClientRect().height;
+      dialog.style.height = startH + 'px';
+      void dialog.offsetHeight;
 
-      requestAnimationFrame(function() {
-        requestAnimationFrame(function() {
-          dialog.style.height = dialog.scrollHeight + 'px';
-          if (body) body.classList.remove('resize-fade');
-          if (list) list.classList.remove('fading');
-        });
-      });
-
-      var done = false;
-      function cleanup(e) {
-        if (done) return;
-        if (e && e.target !== dialog) return;
-        if (e && e.propertyName && e.propertyName !== 'height') return;
-        done = true;
+      function cleanup() {
+        if (dialog._rzTok !== tok) return;
         dialog.style.height = '';
+        dialog.style.transition = '';
         dialog.classList.remove('resize-anim');
         if (body) body.classList.remove('resize-anim-body', 'resize-fade');
-        dialog.removeEventListener('transitionend', cleanup);
+        if (list) list.classList.remove('fading');
+        dialog.removeEventListener('transitionend', onEnd);
       }
-      dialog.addEventListener('transitionend', cleanup);
-      setTimeout(cleanup, 450);
+      function onEnd(e) {
+        if (e.target !== dialog || e.propertyName !== 'height') return;
+        cleanup();
+      }
+
+      var delta = Math.abs(endH - startH);
+      if (delta < 1) {
+        cleanup();
+        return;
+      }
+
+      // 3) 一定速度(距離に比例した時間 + linear)で目標の高さへ
+      var dur = Math.max(220, Math.min(600, Math.round(delta / DIALOG_RESIZE_SPEED)));
+      dialog.style.transition =
+        'opacity 0.28s ease, ' +
+        'transform 0.32s cubic-bezier(0.34, 1.3, 0.64, 1), ' +
+        'visibility 0.28s ease, ' +
+        'height ' + dur + 'ms linear';
+      dialog.addEventListener('transitionend', onEnd);
+      dialog.style.height = endH + 'px';
+      if (body) body.classList.remove('resize-fade');
+      if (list) list.classList.remove('fading');
+      setTimeout(cleanup, dur + 120);
     }
 
     function doNew() {
@@ -2691,7 +2750,7 @@
       switcher.style.visibility = 'visible';
       switcher.style.transition = 'none';
       switcher.style.opacity = '0';
-      switcher.style.transform = 'scale(0.52, 0.32) translateY(-9px)';
+      switcher.style.transform = 'scale(0.86, 0.6) translateY(-6px)';
       switcher.classList.remove('show');
 
       positionTabSwitcher(trigger);
@@ -2700,7 +2759,7 @@
       // force layout then animate (the squash-to-full + staggered numbers)
       void switcher.offsetHeight;
 
-      switcher.style.transition = 'opacity 0.2s cubic-bezier(0.22,1,0.36,1), transform 0.36s cubic-bezier(0.22,1.0,0.32,1.22)';
+      switcher.style.transition = 'opacity 0.22s cubic-bezier(0.22,1,0.36,1), transform 0.42s cubic-bezier(0.34,1.56,0.64,1)';
       switcher.style.opacity = '1';
       switcher.style.transform = 'scale(1) translateY(0)';
       switcher.classList.add('show');
@@ -2720,9 +2779,9 @@
 
       if (switcher) {
         switcher.classList.remove('show');
-        switcher.style.transition = 'opacity 0.14s ease, transform 0.14s ease';
+        switcher.style.transition = 'opacity 0.16s cubic-bezier(0.4,0,1,1), transform 0.18s cubic-bezier(0.4,0,1,1)';
         switcher.style.opacity = '0';
-        switcher.style.transform = 'scale(0.7, 0.5) translateY(-4px)';
+        switcher.style.transform = 'scale(0.55, 0.3) translateY(-6px)';
 
         tabCloseTimer = setTimeout(function () {
           tabCloseTimer = null;
@@ -2733,7 +2792,7 @@
             switcher.style.opacity = '';
             switcher.style.transform = '';
           }
-        }, 180);
+        }, 200);
       }
       if (trigger) trigger.classList.remove('open');
       updatePopupState();
@@ -3002,8 +3061,10 @@
         var input = document.getElementById('managerFontUrlInput');
         var err = document.getElementById('managerFontUrlError');
         if (input && err) {
-          addCustomFontFromInput(input, err);
-          renderCustomFontList();
+          animateDialogContent(document.getElementById('fontManagerDialog'), function() {
+            addCustomFontFromInput(input, err);
+            renderCustomFontList();
+          }, { fade: false });
         }
       });
     }
@@ -3012,9 +3073,11 @@
       managerInput.addEventListener('keydown', function(e) {
         if (e.key === 'Enter') {
           var err = document.getElementById('managerFontUrlError');
-          if (addCustomFontFromInput(managerInput, err)) {
-            renderCustomFontList();
-          }
+          animateDialogContent(document.getElementById('fontManagerDialog'), function() {
+            if (addCustomFontFromInput(managerInput, err)) {
+              renderCustomFontList();
+            }
+          }, { fade: false });
         }
       });
     }
@@ -3098,13 +3161,13 @@
     });
 
     edit.addEventListener('input', function() {
-      updateStats();
+      scheduleStatsUpdate();
       clearTimeout(edit._saveDebounce);
       edit._saveDebounce = setTimeout(saveToStorage, 600);
     });
-    edit.addEventListener('click', function() { updateStats(); hideContextMenu(); });
-    edit.addEventListener('keyup', updateStats);
-    edit.addEventListener('mouseup', updateStats);
+    edit.addEventListener('click', function() { scheduleStatsUpdate(); hideContextMenu(); });
+    edit.addEventListener('keyup', scheduleStatsUpdate);
+    edit.addEventListener('mouseup', scheduleStatsUpdate);
     edit.addEventListener('contextmenu', function(e) {
       e.preventDefault();
       showContextMenu(e.clientX, e.clientY);
