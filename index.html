@@ -16,13 +16,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link id="gfontsBase" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Noto+Serif+JP:wght@400&family=Zen+Kaku+Gothic+New:wght@400&family=Kosugi+Maru&family=Source+Code+Pro:wght@400&display=swap" rel="stylesheet">
+  <link id="gfontsBase" href="https://fonts.googleapis.com/css2?family=Ubuntu+Sans:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500&family=Noto+Serif+JP:wght@400&family=Zen+Kaku+Gothic+New:wght@400&family=Kosugi+Maru&family=Source+Code+Pro:wght@400&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f0ede8;
       --ui-bg: rgba(255, 252, 248, 0.38);
       --hover: rgba(0, 0, 0, 0.06);
-      --blur: blur(28px) saturate(1.2);
+      --blur: blur(16px);
       --text: #1a1a1a;
       --text-dim: rgba(0, 0, 0, 0.5);
       --dim: #777;
@@ -34,7 +34,7 @@
       --glass-border: rgba(255, 255, 255, 0.45);
       --glass-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
       --status-h: 28px;
-      --ui-font: 'Noto Sans JP', 'Segoe UI', 'Yu Gothic UI', sans-serif;
+      --ui-font: 'Ubuntu Sans', 'Noto Sans JP', sans-serif;
       --editor-font: 'Noto Sans JP', sans-serif;
     }
 
@@ -231,8 +231,8 @@
 
     /* ポップアップ表示中は textarea 自体をブラー（backdrop-filter は textarea をぼかせない） */
     body.popup-open #edit {
-      filter: blur(16px);
-      -webkit-filter: blur(16px);
+      filter: blur(8px);
+      -webkit-filter: blur(8px);
       transition: filter 0.22s ease;
     }
 
@@ -267,8 +267,8 @@
     /* ポップアップ系：重なった背面コンテンツをすりガラス化 */
     .glass-popup {
       background: rgba(255, 252, 248, 0.55);
-      backdrop-filter: blur(24px) saturate(1.25);
-      -webkit-backdrop-filter: blur(24px) saturate(1.25);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
     }
 
     body.dark .glass-popup {
@@ -565,13 +565,12 @@
       inset: 0;
       z-index: 500;
       background: rgba(0, 0, 0, 0.2);
-      backdrop-filter: blur(12px) saturate(1.1);
-      -webkit-backdrop-filter: blur(12px) saturate(1.1);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: block;
       visibility: hidden;
       opacity: 0;
-      transition: opacity 0.3s ease, visibility 0.3s ease,
-                  backdrop-filter 0.3s ease;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
 
     .overlay.show {
@@ -610,7 +609,8 @@
       transition: opacity 0.28s ease,
                   transform 0.32s cubic-bezier(0.34, 1.3, 0.64, 1),
                   visibility 0.28s ease,
-                  height 0.3s linear;
+                  width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                  height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .win-dialog-body.resize-anim-body {
@@ -1219,7 +1219,7 @@
     }
 
     /* GPU合成ヒント(アニメする要素のみ。#searchBar は max-height 遷移なので対象外) */
-    .win-dialog, .menu-dropdown, .tab-switcher {
+    .win-dialog.show, .menu-dropdown.show, .tab-switcher.show {
       will-change: transform, opacity;
     }
 
@@ -1370,6 +1370,255 @@
       0%   { background-color: rgba(var(--accent-rgb), 0.65); }
       100% { background-color: rgba(var(--accent-rgb), 0.25); }
     }
+  
+    /* ═══════════════════════════════════════════════
+       Debian / GNOME 風テーマ(フラット・単色・小さめ角丸)
+       ・角丸は --r に統一(ウィンドウ/メニュー/入力/選択ボックス/ボタン)
+       ・元に戻す場合はこのブロックを丸ごと削除
+       ═══════════════════════════════════════════════ */
+    :root {
+      --r: 6px;
+      --radius: var(--r);
+      --radius-lg: var(--r);
+      --radius-pill: var(--r);
+      --debian: #D70A53;
+      --accent: #2AD181;
+      --accent-rgb: 42, 209, 129;
+      --bg: #ffffff;
+      --ui-bg: rgba(235, 235, 235, 0.55);
+      --pop-bg: rgba(250, 250, 250, 0.6);
+      --hover: rgba(0, 0, 0, 0.08);
+      --blur: blur(28px) saturate(1.2);
+      --text: #2e3436;
+      --text-dim: rgba(46, 52, 54, 0.6);
+      --dim: #77767b;
+      --glass-border: #cdc7c2;
+      --glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 4px 14px rgba(0, 0, 0, 0.12);
+      --ui-font: 'Ubuntu Sans', 'Noto Sans JP', sans-serif;
+    }
+    body.dark {
+      --bg: #1e1e1e;
+      --ui-bg: rgba(48, 48, 48, 0.55);
+      --pop-bg: rgba(43, 43, 43, 0.6);
+      --hover: rgba(255, 255, 255, 0.1);
+      --text: #ffffff;
+      --text-dim: rgba(255, 255, 255, 0.6);
+      --dim: #9a9996;
+      --glass-border: #3d3d3d;
+      --glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    body { font-weight: 400; }
+
+    /* 背景ぼかし(すりガラス)と左上アクセントフェードは従来どおり */
+
+    /* ポップアップ系は半透明の面(背面をぼかす) */
+    .glass-popup, body.dark .glass-popup,
+    .menu-dropdown, #contextMenu, .tab-switcher, #toast {
+      background: var(--pop-bg);
+    }
+    .glass { border-color: var(--glass-border); }
+    .chrome { background: var(--ui-bg); box-shadow: none; }
+    .title-bar { font-weight: 700; }
+
+    /* ダイアログ: ヘッダーバー風のタイトル */
+    .win-dialog { border: 1px solid var(--glass-border); }
+    .win-dialog-title {
+      background: var(--ui-bg);
+      font-weight: 700;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .win-dialog-footer { background: var(--ui-bg); border-top: 1px solid var(--glass-border); }
+
+    /* ── 軽量モード(低スペック端末向け): ぼかし・常時アニメ・重い影を止める ── */
+    body.lite {
+      --ui-bg: rgba(235, 235, 235, 0.96);
+      --pop-bg: rgba(250, 250, 250, 0.98);
+      --glass-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      transition: none;
+    }
+    body.dark.lite {
+      --ui-bg: rgba(48, 48, 48, 0.97);
+      --pop-bg: rgba(43, 43, 43, 0.98);
+    }
+    body.lite .glass, body.lite .glass-popup, body.lite .overlay, body.lite #searchBar,
+    body.lite .menu-dropdown, body.lite #contextMenu, body.lite .tab-switcher, body.lite #toast {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    body.lite.popup-open #edit { filter: none; -webkit-filter: none; transition: none; }
+    body.lite #edit { transition: none; }
+    body.lite .overlay { background: rgba(0, 0, 0, 0.35); }
+    body.lite #accentFadeLayer { transition: none; }
+    body.lite .title-bar-icon { animation: none; }
+    body.lite .win-dialog, body.lite .menu-dropdown, body.lite #contextMenu, body.lite .tab-switcher {
+      transition-duration: 0.14s !important;
+    }
+    body.lite .menu-item, body.lite .win-btn, body.lite .menu-trigger { transition: none; }
+
+    /* ダイアログのタイトルは中央揃え(設定の i ボタンは右端に残す) */
+    .win-dialog-title { text-align: center; }
+    #settingsDialog .win-dialog-title {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+    }
+    #settingsDialog .win-dialog-title > span { grid-column: 2; }
+    #settingsDialog .win-dialog-title > .info-btn { grid-column: 3; justify-self: end; }
+
+    /* ── 角丸をすべて --r に統一 ── */
+    .menu-trigger, .menu-dropdown, .menu-item,
+    .tab-switcher, .tab-slot,
+    .win-dialog, .win-dialog-input, .win-dialog-select,
+    .win-btn, #fontManageBtn, #managerFontAddBtn,
+    .font-url-input, .font-manager-item, .font-manager-item .delete-btn,
+    .history-item, #contextMenu, #contextMenu button,
+    #toast, #searchInput, .search-btn {
+      border-radius: var(--r);
+    }
+
+    /* 入力・選択ボックス(Adwaita 風) */
+    .win-dialog-input, .win-dialog-select, .font-url-input, #searchInput {
+      background: var(--bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      box-shadow: none;
+    }
+    body.dark .win-dialog-input, body.dark .win-dialog-select, body.dark .font-url-input {
+      background: #1e1e1e;
+      color: #fff;
+      border-color: #3d3d3d;
+    }
+    body.dark .win-dialog-select option { background: #2b2b2b; color: #fff; }
+    .win-dialog-input:focus, .win-dialog-select:focus,
+    .font-url-input:focus, #searchInput:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    /* ボタン(通常=グレー、primary=Debian赤) */
+    .win-btn {
+      background: var(--ui-bg);
+      border: 1px solid var(--glass-border);
+      font-weight: 500;
+      box-shadow: none;
+      filter: none;
+    }
+        .win-btn:hover { background: var(--hover); filter: none; box-shadow: none; }
+    .win-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .win-btn.primary:hover { filter: brightness(1.1); background: var(--accent); }
+
+    /* メニュー: 面と影をシンプルに */
+    .menu-dropdown, #contextMenu, .tab-switcher { border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
+    .menu-trigger:hover, .menu-trigger.open { box-shadow: none; }
+    .menu-item, #contextMenu button, .menu-trigger { font-weight: 400; }
+  
+    /* ── 設定: 線を減らす・タブ(表示/保存)・中身だけスライド→フェード ── */
+    #settingsDialog { width: 380px; max-width: 90vw; }
+    #settingsDialog .win-dialog-title, #settingsDialog .win-dialog-footer { border-color: transparent; }
+    #settingsDialog .settings-section { border-bottom: none; padding-bottom: 0; }
+    #settingsDialog .win-dialog-select,
+    #settingsDialog .win-btn:not(.primary) { border-color: transparent; }
+    #settingsDialog .win-dialog-select:focus { border-color: transparent; }
+
+    .settings-tabs { display: flex; gap: 4px; margin: 10px 0 6px; }
+    .settings-tab {
+      flex: 1;
+      padding: 5px 10px;
+      border: none;
+      border-radius: var(--r);
+      background: transparent;
+      color: var(--dim);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .settings-tab:hover { background: var(--hover); color: var(--text); }
+    .settings-tab.active { background: rgba(var(--accent-rgb), 0.16); color: var(--accent); }
+
+    .settings-panels { overflow: hidden; }
+    .settings-panel[hidden] { display: none; }
+    .settings-panel { padding-top: 4px; }
+
+    /* 切替: 伸縮 → ウィンドウの中身すべてをフェードで消す → 入れ替えて全部フェードで再表示 */
+    #settingsDialog > .win-dialog-title,
+    #settingsDialog > .win-dialog-body,
+    #settingsDialog > .win-dialog-footer { transition: opacity 0.2s ease; }
+    #settingsDialog.tab-fading > .win-dialog-title,
+    #settingsDialog.tab-fading > .win-dialog-body,
+    #settingsDialog.tab-fading > .win-dialog-footer { opacity: 0; }
+    body.lite #settingsDialog > .win-dialog-title,
+    body.lite #settingsDialog > .win-dialog-body,
+    body.lite #settingsDialog > .win-dialog-footer { transition-duration: 0.12s; }
+
+    /* ボタンは灰色の背景で「押せる」ことが分かるように */
+    :root { --btn: #e4e1de; --btn-hover: #d6d2ce; }
+    body.dark { --btn: #454545; --btn-hover: #545454; }
+    .win-btn:not(.primary), .settings-tab:not(.active) { background: var(--btn); }
+    .win-btn:not(.primary):hover, .settings-tab:not(.active):hover { background: var(--btn-hover); color: var(--text); }
+    .settings-tab:not(.active) { color: var(--text); }
+  
+    /* ── 独自スクロールバー ── */
+    * { scrollbar-width: thin; scrollbar-color: rgba(var(--accent-rgb), 0.45) transparent; }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.4); border-radius: var(--r); }
+    *::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb), 0.7); }
+
+    /* エディタは標準バーを隠し、JS製のバーを重ねる */
+    .editor-wrap { position: relative; }
+    #edit { scrollbar-width: none; -ms-overflow-style: none; }
+    #edit::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    #edit.sb-anim { color: transparent; }
+
+    .sb {
+      position: absolute;
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      touch-action: none;
+      transition: opacity 0.25s ease, transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sb.on { opacity: 1; transform: none; pointer-events: auto; }
+    .sb-v { right: 2px; top: 4px; bottom: 4px; width: 12px; transform: translateX(10px); }
+    .sb-h { left: 4px; right: 4px; bottom: 2px; height: 12px; transform: translateY(10px); }
+    .sb-thumb {
+      position: absolute;
+      border-radius: var(--r);
+      background: rgba(var(--accent-rgb), 0.42);
+      transition: background 0.15s ease, width 0.15s ease, height 0.15s ease;
+    }
+    .sb-v .sb-thumb { right: 3px; top: 0; width: 6px; }
+    .sb-h .sb-thumb { bottom: 3px; left: 0; height: 6px; }
+    .sb:hover .sb-thumb, .sb.drag .sb-thumb { background: rgba(var(--accent-rgb), 0.72); }
+    .sb-v:hover .sb-thumb, .sb-v.drag .sb-thumb { width: 8px; right: 2px; }
+    .sb-h:hover .sb-thumb, .sb-h.drag .sb-thumb { height: 8px; bottom: 2px; }
+    body.lite .sb { transition: none; }
+
+    /* スクロールバー出現時、全文を上から順に左へ寄せる演出用の複製レイヤー */
+    .doc-clone { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+    .doc-clone .dl-inner { position: relative; }
+  
+    /* ── スムーズキャレット(文字の間をワープせず、加減速で滑る) ── */
+    #ccaret {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 2px;
+      border-radius: 1px;
+      background: var(--accent);
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      will-change: transform;
+      transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.12s ease;
+    }
+    #ccaret.show { opacity: 1; }
+    #ccaret.show.blink { animation: ccBlink 1.1s step-end infinite; }
+    @keyframes ccBlink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+    #edit.ccaret { caret-color: transparent; }
   </style>
 </head>
 <body>
@@ -1474,7 +1723,7 @@
   </div>
 
   <div class="win-dialog glass glass-popup" id="saveDialog">
-    <div class="win-dialog-title">名前を付けて保存</div>
+    <div class="win-dialog-title">Save As</div>
     <div class="win-dialog-body">
       <label for="saveFileName">ファイル名:</label>
       <input type="text" class="win-dialog-input" id="saveFileName" value="無題.txt">
@@ -1487,8 +1736,8 @@
 
   <div class="win-dialog glass glass-popup" id="settingsDialog">
     <div class="win-dialog-title">
-      <span>設定</span>
-      <button type="button" class="info-btn" id="settingsInfoBtn" title="Information">i</button>
+      <span>Settings</span>
+      <button type="button" class="info-btn" id="settingsInfoBtn">i</button>
     </div>
     <div class="win-dialog-body">
       <div class="settings-section">フォント</div>
@@ -1515,7 +1764,12 @@
         </select>
       </div>
 
-      <div class="settings-section">表示</div>
+      <div class="settings-tabs" role="tablist">
+        <button type="button" class="settings-tab" role="tab" data-tab="view" aria-selected="false">表示</button>
+        <button type="button" class="settings-tab" role="tab" data-tab="save" aria-selected="false">保存</button>
+      </div>
+      <div class="settings-panels" id="settingsPanels">
+        <div class="settings-panel" id="panelView" data-panel="view" hidden>
       <div class="win-dialog-row">
         <span class="row-label">ダークモード</span>
         <div class="co-toggle">
@@ -1538,6 +1792,13 @@
         </div>
       </div>
       <div class="win-dialog-row">
+        <span class="row-label">軽量モード</span>
+        <div class="co-toggle">
+          <input type="checkbox" id="liteToggle">
+          <span class="co-toggle-track"></span>
+        </div>
+      </div>
+      <div class="win-dialog-row">
         <span class="row-label">アクセント</span>
         <div class="co-toggle" style="margin-right:8px; flex-shrink:0;">
           <input type="checkbox" id="accentEnabledToggle" checked>
@@ -1546,7 +1807,8 @@
         <div class="color-swatches" id="colorSwatches"></div>
       </div>
 
-      <div class="settings-section">保存</div>
+        </div>
+        <div class="settings-panel" id="panelSave" data-panel="save" hidden>
       <div class="win-dialog-row">
         <span class="row-label">自動保存</span>
         <div class="co-toggle">
@@ -1571,6 +1833,8 @@
         <span class="row-label"></span>
         <button class="win-btn" id="clearDataBtn" style="min-width:auto">保存データを消去</button>
       </div>
+        </div>
+      </div>
     </div>
     <div class="win-dialog-footer">
       <button class="win-btn primary" id="settingsOk">OK</button>
@@ -1579,7 +1843,7 @@
   </div>
 
   <div class="win-dialog glass glass-popup" id="infoDialog">
-    <div class="win-dialog-title">information</div>
+    
     <div class="win-dialog-body">
       <p style="font-size:12px; line-height:1.6;">学生が手掛けるシンプルなメモアプリです。</p>
       <p style="font-size:11px; color:var(--dim); margin-top:8px;">v1.4 originpad</p>
@@ -1590,7 +1854,7 @@
   </div>
 
   <div class="win-dialog glass glass-popup" id="historyDialog">
-    <div class="win-dialog-title">自動保存の履歴</div>
+    <div class="win-dialog-title">Auto-save History</div>
     <div class="win-dialog-body">
       <p class="history-sub">最大10件まで保持されます</p>
       <div class="history-list" id="historyList"></div>
@@ -1608,7 +1872,7 @@
 
   <!-- Font Manager Dialog -->
   <div class="win-dialog glass glass-popup" id="fontManagerDialog">
-    <div class="win-dialog-title">フォント管理</div>
+    <div class="win-dialog-title">Font Manager</div>
     <div class="win-dialog-body">
       <p class="history-sub">追加したGoogleフォントの一覧です。</p>
       <div class="font-manager-list" id="fontManagerList"></div>
@@ -1678,12 +1942,11 @@
       { label: 'Source Code Pro', family: "'Source Code Pro', monospace" }
     ];
     var ACCENT_COLORS = [
-      { color: '#2AD181', rgb: '42,209,129' },
-      { color: '#0078D4', rgb: '0,120,212' },
-      { color: '#c9a181', rgb: '201,161,129' },
-      { color: '#E74856', rgb: '231,72,86' },
-      { color: '#8764B8', rgb: '135,100,184' },
-      { color: '#FF8C00', rgb: '255,140,0' }
+      { color: '#c9a181', rgb: '201,161,129' },  // 金色
+      { color: '#0078D4', rgb: '0,120,212' },    // 青色
+      { color: '#30D5C8', rgb: '48,213,200' },   // ターコイズ
+      { color: '#FF8C00', rgb: '255,140,0' },    // オレンジ
+      { color: '#2AD181', rgb: '42,209,129' }    // 緑
     ];
 
     var state = { fileName: '無題', dialogType: null, autoSaveTimer: null, openMenu: null };
@@ -1731,6 +1994,40 @@
     }, loaded);
 
     if (!Array.isArray(settings.customFonts)) settings.customFonts = [];
+    // 軽量モード: 設定が未指定(undefined)の間は自動。低スペック端末や動きを減らす設定では最初から有効
+    var autoLite = (function() {
+      try {
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+        if ((navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+            (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)) return true;
+      } catch (e) {}
+      return false;
+    })();
+    function isLite() { return settings.lite === true || (settings.lite === undefined && autoLite); }
+    var perfProbes = 0;
+    // 初めてダイアログ/メニューを開くときに約0.7秒だけフレーム間隔を測り、重ければ自動で軽量化
+    function perfProbe() {
+      if (settings.lite !== undefined || autoLite || perfProbes >= 3) return;
+      perfProbes++;
+      var prev = 0, sum = 0, n = 0, endAt = 0;
+      function frame(t) {
+        if (!prev) { prev = t; endAt = t + 700; requestAnimationFrame(frame); return; }
+        sum += t - prev; n++; prev = t;
+        if (t < endAt) { requestAnimationFrame(frame); return; }
+        if (n > 2 && sum / n > 28) {
+          autoLite = true;
+          document.body.classList.add('lite');
+          showToast('動作が重いため軽量表示に切り替えました(設定で変更できます)');
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // テーマカラーは5色のみ。旧バージョンで保存された色(赤・紫・茶など)は緑に戻す
+    if (!ACCENT_COLORS.some(function(c) { return c.color === settings.accent; })) {
+      settings.accent = ACCENT_COLORS[4].color;
+      settings.accentRgb = ACCENT_COLORS[4].rgb;
+    }
 
     var ACCENT_OFF_COLOR = '#0078D4';
     var ACCENT_OFF_RGB   = '0,120,212';
@@ -2004,12 +2301,100 @@
       document.getElementById('darkToggle').checked = settings.dark;
       document.getElementById('wordWrapToggle').checked = settings.wordWrap;
       document.getElementById('statusBarToggle').checked = settings.statusBar;
+      document.getElementById('liteToggle').checked = isLite();
       document.querySelectorAll('.color-swatch').forEach(function(el) {
         el.classList.toggle('active', el.dataset.color === settings.accent);
       });
     }
 
+    // 設定のタブ(表示/保存): クリックするまで中身は出さない。
+    // 切替の流れ: ①必要な分だけ加減速でウィンドウを伸縮 → ②中身すべてをフェードで消す
+    //            → ③中身を入れ替えて、すべてフェードで再表示
+    var settingsTabCur = null;   // 表示中のパネル名(なければ null)
+    var settingsTabBusy = false;
+    var settingsTabTimers = [];
+    function settingsTabLater(fn, ms) { settingsTabTimers.push(setTimeout(fn, ms)); }
+    function resetSettingsTabs() {
+      settingsTabTimers.forEach(clearTimeout);
+      settingsTabTimers = [];
+      settingsTabBusy = false;
+      var dlg = document.getElementById('settingsDialog');
+      dlg.classList.remove('tab-fading');
+      document.querySelectorAll('#settingsDialog .settings-tab').forEach(function(t) {
+        t.classList.remove('active'); t.setAttribute('aria-selected', 'false');
+      });
+      document.querySelectorAll('#settingsDialog .settings-panel').forEach(function(p) { p.hidden = true; });
+      settingsTabCur = null;
+    }
+    function switchSettingsTab(name) {
+      if (settingsTabBusy) return;
+      if (name === settingsTabCur) name = null;   // 開いているタブをもう一度押すと閉じる
+      var dialog = document.getElementById('settingsDialog');
+      document.querySelectorAll('#settingsDialog .settings-tab').forEach(function(t) {
+        var on = t.dataset.tab === name;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      var oldP = settingsTabCur ? dialog.querySelector('.settings-panel[data-panel="' + settingsTabCur + '"]') : null;
+      var newP = name ? dialog.querySelector('.settings-panel[data-panel="' + name + '"]') : null;
+      function apply()  { if (oldP) oldP.hidden = true;  if (newP) newP.hidden = false; }
+      function revert() { if (oldP) oldP.hidden = false; if (newP) newP.hidden = true; }
+
+      if (!dialog.classList.contains('show')) { apply(); settingsTabCur = name; return; }
+      settingsTabBusy = true;
+      var lite = document.body.classList.contains('lite');
+      var fadeMs = lite ? 120 : 200;
+
+      // 現在サイズを固定 → 入れ替え後の本来サイズを測って元に戻す(描画前なのでちらつかない)
+      var r0 = dialog.getBoundingClientRect();
+      var startW = r0.width, startH = r0.height;
+      dialog.style.transition = 'none';
+      dialog.style.width = startW + 'px';
+      dialog.style.height = startH + 'px';
+      void dialog.offsetHeight;
+      apply();
+      dialog.style.width = '';          // CSS の width(380px)を尊重する → 横ブレなし
+      dialog.style.height = 'auto';
+      var r1 = dialog.getBoundingClientRect();
+      var endW = r1.width, endH = r1.height;
+      revert();
+      dialog.style.width = startW + 'px';
+      dialog.style.height = startH + 'px';
+      void dialog.offsetHeight;
+
+      var dW = Math.abs(endW - startW), dH = Math.abs(endH - startH);
+      var dur = 0;
+      if (dW >= 1 || dH >= 1) {
+        dur = Math.max(140, Math.min(360, Math.round(Math.max(dW, dH) / DIALOG_RESIZE_SPEED)));
+        var speed = Math.max(dW, dH) / dur;   // 横縦同じ平均速度(px/ms)・加減速
+        var tr = 'opacity 0.28s ease, transform 0.32s cubic-bezier(0.34, 1.3, 0.64, 1), visibility 0.28s ease';
+        if (dW >= 1) tr += ', width ' + Math.round(dW / speed) + 'ms ' + DIALOG_RESIZE_EASE;
+        if (dH >= 1) tr += ', height ' + Math.round(dH / speed) + 'ms ' + DIALOG_RESIZE_EASE;
+        dialog.style.transition = tr;
+        dialog.style.width = endW + 'px';
+        dialog.style.height = endH + 'px';
+      }
+
+      // ② 伸縮が終わったら、中身すべてをフェードアウト
+      settingsTabLater(function() {
+        dialog.classList.add('tab-fading');
+        // ③ 消えきったら入れ替えて、すべてフェードイン
+        settingsTabLater(function() {
+          dialog.style.transition = 'none';
+          apply();
+          dialog.style.width = '';
+          dialog.style.height = '';
+          void dialog.offsetHeight;
+          dialog.style.transition = '';
+          dialog.classList.remove('tab-fading');
+          settingsTabCur = name;
+          settingsTabLater(function() { settingsTabBusy = false; }, fadeMs);
+        }, fadeMs + 30);
+      }, dur + 30);
+    }
+
     function openSettingsDialog(focusField) {
+      resetSettingsTabs();
       settingsDraft = JSON.parse(JSON.stringify({
         font: settings.font,
         size: settings.size,
@@ -2037,6 +2422,7 @@
       edit.style.fontSize = settings.size + 'px';
       edit.classList.toggle('wrap', settings.wordWrap);
       statusBar.style.display = settings.statusBar ? 'flex' : 'none';
+      document.body.classList.toggle('lite', isLite());
       document.getElementById('sizeSel').value = settings.size;
       var aet = document.getElementById('accentEnabledToggle');
       if (aet) aet.checked = (settings.accentEnabled !== false);
@@ -2167,6 +2553,8 @@
     }
 
     function updateStats() {
+      scheduleSb();
+      scheduleCaret();
       var text = edit.value;
       var pos = getCaretPos();
       document.getElementById('statusPos').textContent = '行 ' + pos.line + '、列 ' + pos.col;
@@ -2191,7 +2579,7 @@
     }
 
     function updateTitle() {
-      var title = state.fileName + ' - originpad';
+      var title = (state.fileName === '無題' ? 'Untitled' : state.fileName) + ' - originpad';
       document.getElementById('titleBarText').textContent = title;
       document.title = title;
     }
@@ -2241,6 +2629,7 @@
     }
 
     function openMenu(menuId, trigger) {
+      perfProbe();
       closeAllMenus();
       var menu = document.getElementById(menuId);
       if (!menu) return;
@@ -2364,21 +2753,24 @@
       var historyDialog = document.getElementById('historyDialog');
       if (historyDialog && historyDialog.classList.contains('show')) {
         var titleEl = historyDialog.querySelector('.win-dialog-title');
-        if (titleEl) titleEl.textContent = '自動保存の履歴';
+        if (titleEl) titleEl.textContent = 'Auto-save History';
       }
       document.querySelectorAll('.win-dialog').forEach(function(d) {
         d.classList.remove('show', 'resize-anim');
         d.style.height = '';
+        d.style.width = '';
         d.style.transition = '';
         d._rzTok = (d._rzTok || 0) + 1;
       });
       updatePopupState();
     }
     function showDialog(id) {
+      perfProbe();
       document.querySelectorAll('.win-dialog').forEach(function(d) {
         if (d.id !== id) {
           d.classList.remove('show', 'resize-anim');
           d.style.height = '';
+          d.style.width = '';
           d.style.transition = '';
           d._rzTok = (d._rzTok || 0) + 1;
         }
@@ -2388,9 +2780,10 @@
       updatePopupState();
     }
 
-    // ダイアログの高さを「等速(linear)」でアニメーションさせる。
-    // 縮む場合も正しく動くよう、auto にして本来の高さを測る(scrollHeight は縮み先を返せない)。
-    var DIALOG_RESIZE_SPEED = 0.3; // px/ms(一定速度)
+    // ダイアログのサイズ変化を「横縦とも同じ平均速度(px/ms)・加減速(ease-in-out)」でアニメーションさせる。
+    // 縮む場合も正しく動くよう、auto にして本来のサイズを測る(scrollHeight は縮み先を返せない)。
+    var DIALOG_RESIZE_SPEED = 0.6; // px/ms(横も縦も同じ平均速度)
+    var DIALOG_RESIZE_EASE = 'cubic-bezier(0.4, 0, 0.2, 1)'; // 加減速(ease-in-out)
 
     function animateDialogContent(dialog, mutateFn, opts) {
       opts = opts || {};
@@ -2403,55 +2796,71 @@
       var fade = opts.fade !== false;
       var tok = (dialog._rzTok = (dialog._rzTok || 0) + 1);
 
-      // 1) 現在の高さで固定(アニメ途中での再実行でも現在値から続ける)
-      var startH = dialog.getBoundingClientRect().height;
+      // 1) 現在のサイズで固定(アニメ途中での再実行でも現在値から続ける)
+      var r0 = dialog.getBoundingClientRect();
+      var startW = r0.width, startH = r0.height;
       dialog.style.transition = 'none';
       dialog.classList.add('resize-anim');
+      dialog.style.width = startW + 'px';
       dialog.style.height = startH + 'px';
       void dialog.offsetHeight;
 
       if (fade && body) body.classList.add('resize-anim-body', 'resize-fade');
       if (fade && list) list.classList.add('fading');
 
-      // 2) 中身を更新し、新しい本来の高さを測る
+      // 2) 中身を更新し、新しい本来のサイズを測る
       if (mutateFn) mutateFn();
+      dialog.style.width = '';
       dialog.style.height = 'auto';
-      var endH = dialog.getBoundingClientRect().height;
+      var r1 = dialog.getBoundingClientRect();
+      var endW = r1.width, endH = r1.height;
+      dialog.style.width = startW + 'px';
       dialog.style.height = startH + 'px';
       void dialog.offsetHeight;
 
       function cleanup() {
         if (dialog._rzTok !== tok) return;
         dialog.style.height = '';
+        dialog.style.width = '';
         dialog.style.transition = '';
         dialog.classList.remove('resize-anim');
         if (body) body.classList.remove('resize-anim-body', 'resize-fade');
         if (list) list.classList.remove('fading');
         dialog.removeEventListener('transitionend', onEnd);
       }
+      var pending = 0;
       function onEnd(e) {
-        if (e.target !== dialog || e.propertyName !== 'height') return;
-        cleanup();
+        if (e.target !== dialog) return;
+        if (e.propertyName !== 'height' && e.propertyName !== 'width') return;
+        if (--pending <= 0) cleanup();
       }
 
-      var delta = Math.abs(endH - startH);
-      if (delta < 1) {
+      var dW = Math.abs(endW - startW);
+      var dH = Math.abs(endH - startH);
+      if (dW < 1 && dH < 1) {
         cleanup();
         return;
       }
 
-      // 3) 一定速度(距離に比例した時間 + linear)で目標の高さへ
-      var dur = Math.max(220, Math.min(600, Math.round(delta / DIALOG_RESIZE_SPEED)));
-      dialog.style.transition =
-        'opacity 0.28s ease, ' +
-        'transform 0.32s cubic-bezier(0.34, 1.3, 0.64, 1), ' +
-        'visibility 0.28s ease, ' +
-        'height ' + dur + 'ms linear';
+      // 3) 横・縦とも同じ平均速度(px/ms)で加減速(ease-in-out)。長い方の所要時間を 140〜360ms に収め、
+      //    その速度を両軸に共通で使う(短い方は先に着くだけで、速度は常に等しい)
+      var longest = Math.max(140, Math.min(360, Math.round(Math.max(dW, dH) / DIALOG_RESIZE_SPEED)));
+      var speed = Math.max(dW, dH) / longest; // px/ms(両軸共通)
+      var durW = dW >= 1 ? Math.max(1, Math.round(dW / speed)) : 0;
+      var durH = dH >= 1 ? Math.max(1, Math.round(dH / speed)) : 0;
+
+      var tr = 'opacity 0.28s ease, ' +
+               'transform 0.32s cubic-bezier(0.34, 1.3, 0.64, 1), ' +
+               'visibility 0.28s ease';
+      if (dW >= 1) { tr += ', width ' + durW + 'ms ' + DIALOG_RESIZE_EASE; pending++; }
+      if (dH >= 1) { tr += ', height ' + durH + 'ms ' + DIALOG_RESIZE_EASE; pending++; }
+      dialog.style.transition = tr;
       dialog.addEventListener('transitionend', onEnd);
+      dialog.style.width = endW + 'px';
       dialog.style.height = endH + 'px';
       if (body) body.classList.remove('resize-fade');
       if (list) list.classList.remove('fading');
-      setTimeout(cleanup, dur + 120);
+      setTimeout(cleanup, Math.max(durW, durH) + 120);
     }
 
     function doNew() {
@@ -2589,7 +2998,7 @@
       // Update title to indicate which tab's history we are looking at
       var titleEl = document.querySelector('#historyDialog .win-dialog-title');
       if (titleEl) {
-        titleEl.textContent = '自動保存の履歴（タブ ' + (activeTab + 1) + '）';
+        titleEl.textContent = 'Auto-save History (Tab ' + (activeTab + 1) + ')';
       }
       renderHistoryList(false);
       showDialog('historyDialog');
@@ -2993,6 +3402,8 @@
       settings.dark = document.getElementById('darkToggle').checked;
       settings.wordWrap = document.getElementById('wordWrapToggle').checked;
       settings.statusBar = document.getElementById('statusBarToggle').checked;
+      var wantLite = document.getElementById('liteToggle').checked;
+      if (wantLite !== isLite()) settings.lite = wantLite;
       settings.accentEnabled = document.getElementById('accentEnabledToggle').checked;
       if (pendingAccent) {
         settings.accent = pendingAccent;
@@ -3005,6 +3416,10 @@
       applySettings();
       if (settings.autoSave) saveToStorage();
       hideOverlay();
+    });
+
+    document.querySelectorAll('#settingsDialog .settings-tab').forEach(function(t) {
+      t.addEventListener('click', function() { switchSettingsTab(t.dataset.tab); });
     });
 
     document.getElementById('settingsCancel').addEventListener('click', function() {
@@ -3103,7 +3518,7 @@
     document.getElementById('historyCloseBtn').addEventListener('click', function() {
       // restore original title for cleanliness (will be overwritten on next open anyway)
       var titleEl = document.querySelector('#historyDialog .win-dialog-title');
-      if (titleEl) titleEl.textContent = '自動保存の履歴';
+      if (titleEl) titleEl.textContent = 'Auto-save History';
       hideOverlay();
     });
     document.getElementById('historyClearBtn').addEventListener('click', clearHistory);
@@ -3351,6 +3766,305 @@
         closeAllMenus(); closeTabSwitcher(); hideOverlay(); hideContextMenu();
       }
     });
+
+    /* ===== 独自スクロールバー(エディタ) =====
+       ・標準バーは隠し、細いバーを重ねる(横幅を食わないので文章が再折返しされない)
+       ・バーが出現/消滅するとき、全文が上から1行ずつ(加減速で)少し左へ寄る/戻る */
+    var SB_SHIFT = 6;           // 文章が寄る距離(px)
+    var SB_DUR_MS = 320;        // 1行の移動時間
+    var sbInit = false, sbRaf = null, sbWave = null;
+
+    function makeSb(axis) {
+      var el = document.createElement('div');
+      el.className = 'sb sb-' + axis;
+      el.setAttribute('aria-hidden', 'true');
+      var th = document.createElement('div');
+      th.className = 'sb-thumb';
+      el.appendChild(th);
+      edit.parentElement.appendChild(el);
+      var isV = axis === 'v';
+      th.addEventListener('pointerdown', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        el.classList.add('drag');
+        th.setPointerCapture(e.pointerId);
+        var p0 = isV ? e.clientY : e.clientX;
+        var s0 = isV ? edit.scrollTop : edit.scrollLeft;
+        function mv(ev) {
+          var track = isV ? el.clientHeight : el.clientWidth;
+          var tsz = isV ? th.offsetHeight : th.offsetWidth;
+          var range = track - tsz;
+          if (range <= 0) return;
+          var d = (isV ? ev.clientY : ev.clientX) - p0;
+          var total = isV ? edit.scrollHeight - edit.clientHeight : edit.scrollWidth - edit.clientWidth;
+          if (isV) edit.scrollTop = s0 + d * total / range; else edit.scrollLeft = s0 + d * total / range;
+        }
+        function up() {
+          th.removeEventListener('pointermove', mv);
+          th.removeEventListener('pointerup', up);
+          th.removeEventListener('pointercancel', up);
+          el.classList.remove('drag');
+        }
+        th.addEventListener('pointermove', mv);
+        th.addEventListener('pointerup', up);
+        th.addEventListener('pointercancel', up);
+      });
+      el.addEventListener('pointerdown', function(e) {
+        if (e.target !== el) return;   // トラックのクリック → ページ送り
+        var r = th.getBoundingClientRect();
+        var dir = isV ? (e.clientY < r.top ? -1 : 1) : (e.clientX < r.left ? -1 : 1);
+        if (isV) edit.scrollBy({ top: dir * edit.clientHeight * 0.9, behavior: 'smooth' });
+        else edit.scrollBy({ left: dir * edit.clientWidth * 0.9, behavior: 'smooth' });
+      });
+      return { el: el, th: th, vis: false };
+    }
+    var sbV = makeSb('v'), sbH = makeSb('h');
+
+    function scheduleSb() {
+      if (sbRaf) return;
+      sbRaf = requestAnimationFrame(updateSb);
+    }
+
+    function updateSb() {
+      sbRaf = null;
+      var ch = edit.clientHeight, sh = edit.scrollHeight, cw = edit.clientWidth, sw = edit.scrollWidth;
+      var needV = sh > ch + 1, needH = sw > cw + 1;
+      sbV.el.style.bottom = needH ? '16px' : '4px';
+      sbH.el.style.right = needV ? '16px' : '4px';
+      if (needV) {
+        var trackH = sbV.el.clientHeight || (ch - 8);
+        var thH = Math.max(28, trackH * ch / sh);
+        var maxT = sh - ch;
+        var topV = maxT > 0 ? edit.scrollTop / maxT * (trackH - thH) : 0;
+        sbV.th.style.height = thH + 'px';
+        sbV.th.style.transform = 'translateY(' + topV + 'px)';
+      }
+      if (needH) {
+        var trackW = sbH.el.clientWidth || (cw - 8);
+        var thW = Math.max(28, trackW * cw / sw);
+        var maxL = sw - cw;
+        var leftH = maxL > 0 ? edit.scrollLeft / maxL * (trackW - thW) : 0;
+        sbH.th.style.width = thW + 'px';
+        sbH.th.style.transform = 'translateX(' + leftH + 'px)';
+      }
+      if (needH !== sbH.vis) { sbH.vis = needH; sbH.el.classList.toggle('on', needH); }
+      if (needV !== sbV.vis) {
+        sbV.vis = needV;
+        sbV.el.classList.toggle('on', needV);
+        shiftDoc(needV);
+      }
+      sbInit = true;
+    }
+
+    var docShiftPx = 0;
+    function setDocShift(px) {
+      docShiftPx = px || 0;
+      edit.style.transform = px ? 'translateX(' + px + 'px)' : '';
+    }
+
+    function cancelWave() {
+      if (!sbWave) return;
+      clearTimeout(sbWave.timer);
+      if (sbWave.clone.parentNode) sbWave.clone.parentNode.removeChild(sbWave.clone);
+      edit.classList.remove('sb-anim');
+      setDocShift(sbWave.to);
+      sbWave = null;
+    }
+
+    // 全文を「上の行から順に」移動させる。textarea は行ごとに動かせないため、
+    // アニメーション中だけ同じ見た目の複製(行ごとの div)を重ね、終わったら本物へ戻す。
+    function shiftDoc(show) {
+      cancelWave();
+      var from = show ? 0 : -SB_SHIFT;
+      var to = show ? -SB_SHIFT : 0;
+      var lines = edit.value.split('\n');
+      var heavy = lines.length > 1500 || edit.value.length > 150000;
+      if (!sbInit || heavy || document.body.classList.contains('lite') || !edit.clientHeight) {
+        setDocShift(to);
+        return;
+      }
+      var cs = getComputedStyle(edit);
+      var ch = edit.clientHeight;
+      var wrap = edit.parentElement;
+      var clone = document.createElement('div');
+      clone.className = 'doc-clone';
+      clone.style.width = edit.clientWidth + 'px';
+      clone.style.height = ch + 'px';
+      clone.style.left = edit.offsetLeft + 'px';
+      clone.style.top = edit.offsetTop + 'px';
+      ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing',
+       'tabSize', 'color', 'textAlign'].forEach(function(k) { clone.style[k] = cs[k]; });
+      var inner = document.createElement('div');
+      inner.className = 'dl-inner';
+      ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'whiteSpace',
+       'wordBreak', 'overflowWrap'].forEach(function(k) { inner.style[k] = cs[k]; });
+      inner.style.width = (cs.whiteSpace === 'pre' ? edit.scrollWidth : edit.clientWidth) + 'px';
+      inner.style.transform = 'translate(' + (-edit.scrollLeft) + 'px,' + (-edit.scrollTop) + 'px)';
+      var els = [];
+      var frag = document.createDocumentFragment();
+      lines.forEach(function(t) {
+        var d = document.createElement('div');
+        d.textContent = t === '' ? '\u200b' : t;
+        d.style.transform = 'translateX(' + from + 'px)';
+        frag.appendChild(d);
+        els.push(d);
+      });
+      inner.appendChild(frag);
+      clone.appendChild(inner);
+      wrap.appendChild(clone);
+      edit.classList.add('sb-anim');
+      setDocShift(from);                 // 本物は文字を透明にして位置だけ現在値に
+      void clone.offsetWidth;
+
+      var st = edit.scrollTop;
+      var lh = parseFloat(cs.lineHeight) || 24;
+
+      // 折り返された段落は「見た目の1行ずつ」の div に分割する(画面内のものだけ)
+      function splitWrapped(d) {
+        var t = d.firstChild;
+        if (!t || t.nodeType !== 3 || d.offsetHeight < lh * 1.5) return [d];
+        var txt = t.nodeValue;
+        if (txt.length > 3000) return [d];
+        var r = document.createRange();
+        var breaks = [0], prevTop = null;
+        for (var i = 0; i < txt.length; i++) {
+          r.setStart(t, i);
+          r.setEnd(t, i + 1);
+          var rc = r.getClientRects();
+          if (!rc.length) continue;
+          var top = rc[0].top;
+          if (prevTop !== null && top > prevTop + lh * 0.5) breaks.push(i);
+          prevTop = top;
+        }
+        if (breaks.length < 2) return [d];
+        breaks.push(txt.length);
+        var parts = [];
+        for (var k = 0; k < breaks.length - 1; k++) {
+          var p = document.createElement('div');
+          p.style.whiteSpace = 'pre';
+          p.textContent = txt.slice(breaks[k], breaks[k + 1]) || '\u200b';
+          p.style.transform = 'translateX(' + from + 'px)';
+          d.parentNode.insertBefore(p, d);
+          parts.push(p);
+        }
+        d.parentNode.removeChild(d);
+        return parts;
+      }
+
+      var tops = els.map(function(d) { return d.offsetTop; });
+      var rows = [];
+      els.forEach(function(d, i) {
+        var vt = tops[i] - st;
+        if (vt > ch || vt + d.offsetHeight < 0) { rows.push(d); return; }
+        splitWrapped(d).forEach(function(x) { rows.push(x); });
+      });
+      void clone.offsetWidth;
+
+      // 画面内の行を上から順に並べ、1行ずつ時間差をつけて加減速で左へ
+      var vis = [];
+      rows.forEach(function(d) {
+        var vt = d.offsetTop - st;
+        if (vt > ch || vt + d.offsetHeight < 0) d.style.transform = 'translateX(' + to + 'px)';
+        else vis.push(d);
+      });
+      var step = Math.min(18, 450 / Math.max(1, vis.length));   // 1行あたりの遅れ(ms)
+      vis.forEach(function(d, r) {
+        d.style.transition = 'transform ' + SB_DUR_MS + 'ms ' + DIALOG_RESIZE_EASE + ' ' + Math.round(r * step) + 'ms';
+        d.style.transform = 'translateX(' + to + 'px)';
+      });
+      sbWave = {
+        clone: clone,
+        to: to,
+        timer: setTimeout(cancelWave, Math.round(vis.length * step) + SB_DUR_MS + 60)
+      };
+    }
+
+    edit.addEventListener('scroll', function() { cancelWave(); scheduleSb(); }, { passive: true });
+    edit.addEventListener('input', function() { cancelWave(); scheduleSb(); });
+    if (window.ResizeObserver) new ResizeObserver(scheduleSb).observe(edit);
+    new MutationObserver(scheduleSb).observe(edit, { attributes: true, attributeFilter: ['class', 'style'] });
+    window.addEventListener('resize', scheduleSb);
+    scheduleSb();
+
+    /* ===== スムーズキャレット =====
+       標準のキャレットは隠し、同じ位置に細い棒を重ねて、文字入力・改行・矢印移動のたびに
+       前の位置から新しい位置へ加減速で滑らせる(軽量モード/超長文では標準キャレットに戻す) */
+    var cc = document.createElement('div');
+    cc.id = 'ccaret';
+    cc.setAttribute('aria-hidden', 'true');
+    edit.parentElement.appendChild(cc);
+    var ccRaf = null, ccShown = false, ccLastX = null, ccLastY = null, ccLastShift = null, ccBlinkTimer = null;
+
+    function scheduleCaret() {
+      if (ccRaf) return;
+      ccRaf = requestAnimationFrame(updateCaret);
+    }
+
+    function ccHide() {
+      ccShown = false;
+      clearTimeout(ccBlinkTimer);
+      cc.classList.remove('show', 'blink');
+    }
+
+    function updateCaret() {
+      ccRaf = null;
+      var use = document.activeElement === edit &&
+                !document.body.classList.contains('lite') &&
+                edit.value.length < 200000;
+      edit.classList.toggle('ccaret', use);
+      if (!use || edit.selectionStart !== edit.selectionEnd) { ccHide(); return; }
+
+      var cs = getComputedStyle(edit);
+      var fs = parseFloat(cs.fontSize) || 16;
+      var lh = parseFloat(cs.lineHeight) || fs * 1.65;
+      var chh = Math.round(fs * 1.25);
+
+      // 文字位置は不可視ミラーで測る(折返し・タブ・日本語も textarea と同じ)
+      syncCaretMirror();
+      var before = edit.value.slice(0, edit.selectionStart);
+      caretMirror.innerHTML = escapeMirrorText(before) + '<span class="caret-m">\u200b</span>';
+      var mk = caretMirror.querySelector('.caret-m');
+      var dx = mk.offsetLeft, dy = mk.offsetTop;
+
+      var vy = dy - edit.scrollTop;
+      if (vy < -lh || vy > edit.clientHeight) { ccHide(); return; }   // 画面外
+
+      var x = dx - edit.scrollLeft + edit.offsetLeft + docShiftPx;
+      var y = vy + edit.offsetTop + (lh - chh) / 2;
+      var tf = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      cc.style.height = chh + 'px';
+
+      var moved = dx !== ccLastX || dy !== ccLastY || docShiftPx !== ccLastShift;
+      if (!ccShown || !moved) {
+        // 初表示・スクロールだけの変化は滑らせず即時
+        cc.style.transition = 'none';
+        cc.style.transform = tf;
+        void cc.offsetWidth;
+        cc.style.transition = '';
+      } else {
+        cc.style.transform = tf;    // 文字入力・改行・移動 → 加減速で滑る
+      }
+      ccLastX = dx; ccLastY = dy; ccLastShift = docShiftPx;
+      ccShown = true;
+      cc.classList.add('show');
+
+      // 動いている間は点灯したまま、止まってから点滅を再開
+      cc.classList.remove('blink');
+      clearTimeout(ccBlinkTimer);
+      ccBlinkTimer = setTimeout(function() { if (ccShown) cc.classList.add('blink'); }, 520);
+    }
+
+    ['input', 'keydown', 'keyup', 'click', 'mousedown', 'mouseup', 'select', 'focus', 'blur',
+     'compositionupdate', 'compositionend'].forEach(function(ev) {
+      edit.addEventListener(ev, scheduleCaret);
+    });
+    edit.addEventListener('scroll', scheduleCaret, { passive: true });
+    document.addEventListener('selectionchange', function() {
+      if (document.activeElement === edit) scheduleCaret();
+    });
+    window.addEventListener('resize', scheduleCaret);
+    new MutationObserver(scheduleCaret).observe(edit, { attributes: true, attributeFilter: ['class', 'style'] });
+    scheduleCaret();
 
     initColorSwatches();
     initCustomFonts();
